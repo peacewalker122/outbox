@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../.."
+echo "outbox-partition-coverage-no-premake-counterexample bounds: PartitionSize=20, MaxId=60, Premake=0, Thresholds={15,17,19}, MaxLostAlerts=2, MaxHandlerLag=2, expects NoInsertIntoMissingPartition violated" >&2
+set +e
+output=$(everystate -json -workers auto -config properties/outbox-partition-coverage-no-premake-counterexample/OutboxPartitionNoPremake.cfg properties/outbox-partition-coverage/OutboxPartitionCoverage.tla)
+status=$?
+set -e
+if [ "$status" -ne 12 ]; then
+  echo "expected exit 12 (safety violation), got $status" >&2
+  echo "$output" >&2
+  exit 1
+fi
+case "$output" in
+  *'"status":"invariant-init"'*)
+    echo "invariant failed in the initial state: vacuous counterexample" >&2
+    exit 1
+    ;;
+esac
+case "$output" in
+  *'"name":"NoInsertIntoMissingPartition"'*) ;;
+  *)
+    echo "violated invariant is not NoInsertIntoMissingPartition" >&2
+    echo "$output" >&2
+    exit 1
+    ;;
+esac
+echo "$output"

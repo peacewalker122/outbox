@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../.."
+echo "outbox-snapshot-order-reachable bounds: NumTx=3, MaxRows=3, ConsumerRule=txid_id, expects a state where every row is delivered (non-vacuity of NoSkip)" >&2
+set +e
+output=$(everystate -json -workers auto -config properties/outbox-snapshot-order-reachable/OutboxSnapshotOrderReachable.cfg properties/outbox-snapshot-order/OutboxSnapshotOrder.tla)
+status=$?
+set -e
+if [ "$status" -ne 12 ]; then
+  echo "expected exit 12 (target state reached), got $status" >&2
+  echo "$output" >&2
+  exit 1
+fi
+case "$output" in
+  *'"name":"NotAllDelivered"'*) ;;
+  *)
+    echo "violated invariant is not NotAllDelivered" >&2
+    echo "$output" >&2
+    exit 1
+    ;;
+esac
+echo "$output"

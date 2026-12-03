@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../.."
+echo "outbox-snapshot-order bounds: NumTx=3, MaxRows=3, ConsumerRule=txid_id, ids and xids allocated independently, batch size 1 (a batch is consecutive single steps)" >&2
+everystate -json -workers auto -config properties/outbox-snapshot-order/OutboxSnapshotOrder.cfg properties/outbox-snapshot-order/OutboxSnapshotOrder.tla

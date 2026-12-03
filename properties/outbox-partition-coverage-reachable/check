@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../.."
+echo "outbox-partition-coverage-reachable bounds: PartitionSize=20, MaxId=60, Premake=1, Thresholds={15,17,19}, MaxLostAlerts=2, MaxHandlerLag=2, expects a state where MaxId is reached (non-vacuity)" >&2
+set +e
+output=$(everystate -json -workers auto -config properties/outbox-partition-coverage-reachable/OutboxPartitionReachable.cfg properties/outbox-partition-coverage/OutboxPartitionCoverage.tla)
+status=$?
+set -e
+if [ "$status" -ne 12 ]; then
+  echo "expected exit 12 (target state reached), got $status" >&2
+  echo "$output" >&2
+  exit 1
+fi
+case "$output" in
+  *'"name":"NotAllIdsAllocated"'*) ;;
+  *)
+    echo "violated invariant is not NotAllIdsAllocated" >&2
+    echo "$output" >&2
+    exit 1
+    ;;
+esac
+echo "$output"

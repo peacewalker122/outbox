@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../.."
+echo "outbox-reaper-safety-reachable bounds: NumTx=3, NumParts=2, PartSize=2, Groups={g1,g2}, LockCheck=TRUE, expects a state where a partition is dropped (non-vacuity of the reaper invariants)" >&2
+set +e
+output=$(everystate -json -workers auto -config properties/outbox-reaper-safety-reachable/OutboxReaperReachable.cfg properties/outbox-reaper-safety/OutboxReaperSafety.tla)
+status=$?
+set -e
+if [ "$status" -ne 12 ]; then
+  echo "expected exit 12 (target state reached), got $status" >&2
+  echo "$output" >&2
+  exit 1
+fi
+case "$output" in
+  *'"name":"SomePartitionDropped"'*) ;;
+  *)
+    echo "violated invariant is not SomePartitionDropped" >&2
+    echo "$output" >&2
+    exit 1
+    ;;
+esac
+echo "$output"

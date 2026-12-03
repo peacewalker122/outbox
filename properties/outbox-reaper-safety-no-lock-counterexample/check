@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../.."
+echo "outbox-reaper-safety-no-lock-counterexample bounds: NumTx=3, NumParts=2, PartSize=2, Groups={g1,g2}, LockCheck=FALSE, expects NoCommitIntoDroppedPartition violated" >&2
+set +e
+output=$(everystate -json -workers auto -config properties/outbox-reaper-safety-no-lock-counterexample/OutboxReaperNoLock.cfg properties/outbox-reaper-safety/OutboxReaperSafety.tla)
+status=$?
+set -e
+if [ "$status" -ne 12 ]; then
+  echo "expected exit 12 (safety violation), got $status" >&2
+  echo "$output" >&2
+  exit 1
+fi
+case "$output" in
+  *'"status":"invariant-init"'*)
+    echo "invariant failed in the initial state: vacuous counterexample" >&2
+    exit 1
+    ;;
+esac
+case "$output" in
+  *'"name":"NoCommitIntoDroppedPartition"'*) ;;
+  *)
+    echo "violated invariant is not NoCommitIntoDroppedPartition" >&2
+    echo "$output" >&2
+    exit 1
+    ;;
+esac
+echo "$output"

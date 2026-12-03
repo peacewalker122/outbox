@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../.."
+quint typecheck properties/ring-slot-safety/ring.qnt
+quint run properties/ring-slot-safety/ring.qnt --max-steps=20 --invariants event_counter_unique live_slot_unpublished publish_order_strict watermark_behind_counter

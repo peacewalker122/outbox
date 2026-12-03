@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../.."
+echo "outbox-reaper-safety bounds: NumTx=3, NumParts=2, PartSize=2, Groups={g1,g2}, LockCheck=TRUE, single shard (missing offset row is covered by the Go integration test)" >&2
+everystate -json -workers auto -config properties/outbox-reaper-safety/OutboxReaperSafety.cfg properties/outbox-reaper-safety/OutboxReaperSafety.tla

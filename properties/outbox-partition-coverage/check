@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../.."
+echo "outbox-partition-coverage bounds: PartitionSize=20, MaxId=60, Premake=1, Thresholds={15,17,19} (75/85/95 percent), MaxLostAlerts=2 (rolled-back threshold inserts), MaxHandlerLag=2 allocations, cron runs at any time but is never assumed to run" >&2
+everystate -json -workers auto -config properties/outbox-partition-coverage/OutboxPartitionCoverage.cfg properties/outbox-partition-coverage/OutboxPartitionCoverage.tla
